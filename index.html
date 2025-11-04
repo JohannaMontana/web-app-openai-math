@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<!--  Declara el tipo de documento como HTML5. Debe ser la primera línea. -->
+<html lang="es">
+<!-- Elemento raíz <html> con atributo lang="es" para indicar que el contenido está en español. -->
+
+<head>
+  <!-- Inicio de la cabecera (metadatos, título, enlaces a CSS/JS, estilos). -->
+
+  <meta charset="UTF-8" />
+  <!-- Define la codificación de caracteres como UTF-8 (recomendado para soportar acentos y símbolos). -->
+
+  <title>Calculadora con OpenAI + LaTeX</title>
+  <!--  Título de la página que aparece en la pestaña del navegador. -->
+
+  <!-- Bootstrap 5 -->
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+  />
+  <!--  Enlace al CSS de Bootstrap vía CDN.
+       - href: URL del archivo CSS.
+       - rel="stylesheet": indica que es una hoja de estilos.
+       Nota: versión 5.3.3 (asegúrate de que la versión exista o cámbiala si es necesario). -->
+
+  <!-- MathJax para renderizar LaTeX -->
+  <script
+    id="MathJax-script"
+    async
+    src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"
+  ></script>
+  <!--  Script de MathJax cargado de forma asíncrona.
+       - Permite renderizar expresiones LaTeX en el DOM (por ejemplo, dentro de resultLatex).
+       - async: carga el script sin bloquear el parseo del HTML. -->
+
+  <style>
+    /*  Bloque de estilos internos para ajustes rápidos */
+    body {
+      background: #f5f5f5;
+    }
+    /*  Establece un color de fondo claro para toda la página. */
+
+    .latex-box {
+      min-height: 60px;
+      padding: 10px;
+      background: #ffffff;
+      border-radius: 0.5rem;
+      border: 1px solid #dee2e6;
+    }
+    /*  Clase .latex-box usada para las áreas de resultado.
+         - min-height: altura mínima para que los contenedores no colapsen.
+         - padding: espacio interno.
+         - background: fondo blanco.
+         - border-radius: esquinas redondeadas.
+         - border: borde sutil con color de Bootstrap. */
+
+    /* Estilos personalizados: navbar rosa oscuro y botones rositas */
+    .navbar-custom {
+      background-color: #000000; /* oscuro */
+    }
+    .navbar-custom .navbar-brand {
+      color: #ffffff; /* marca en blanco para buen contraste */
+    }
+
+    /* Botón principal rosita */
+    .btn-pink {
+      background-color: #ff69b4; /* rosita */
+      border-color: #ff69b4;
+      color: #ffffff;
+    }
+    .btn-pink:hover,
+    .btn-pink:focus {
+      background-color: #ff57a0;
+      border-color: #ff57a0;
+      color: #ffffff;
+    }
+
+    /* Botón outline rosita (limpiar) */
+    .btn-outline-pink {
+      color: #b71c46; /* texto rosado oscuro */
+      border-color: #b71c46;
+      background-color: transparent;
+    }
+    .btn-outline-pink:hover,
+    .btn-outline-pink:focus {
+      background-color: rgba(183, 28, 70, 0.08); /* ligera sombra rosita al pasar el cursor */
+      color: #b71c46;
+    }
+  </style>
+
+</head>
+<!--  Fin de la cabecera. -->
+
+<body>
+  <!-- Inicio del cuerpo visible de la página (todo lo que verá el usuario). -->
+
+  <nav class="navbar navbar-expand-lg navbar-dark navbar-custom mb-4">
+    <!--  Barra de navegación usando clases de Bootstrap y la clase personalizada navbar-custom.
+         - navbar-expand-lg: colapsa en pantallas pequeñas.
+         - navbar-dark: mantiene estilos de texto adecuados para fondos oscuros.
+         - navbar-custom: aplica el fondo rosa oscuro definido en el CSS.
+         - mb-4: margen inferior. -->
+    <div class="container">
+      <!--  Contenedor para centrar y limitar el ancho del contenido de la navbar. -->
+      <a class="navbar-brand" href="#">Calculadora IA + LaTeX</a>
+      <!--  Marca/título de la barra de navegación.
+           - href="#" lo deja como enlace no funcional; cambiar si quieres enlazar a otra página. -->
+    </div>
+  </nav>
+
+  <div class="container">
+    <!--  Contenedor principal de Bootstrap (centra y añade padding horizontal). -->
+    <div class="row justify-content-center">
+      <!--  Fila de Bootstrap; justify-content-center centra la columna en la fila. -->
+      <div class="col-lg-8">
+        <!-- Columna que ocupa 8/12 en pantallas grandes; se ajusta en pantallas pequeñas. -->
+        <div class="card shadow-sm">
+          <!--  Componente 'card' de Bootstrap con sombra sutil. -->
+          <div class="card-body">
+            <!--  Área interna de la card para contenido. -->
+            <h5 class="card-title mb-3">
+              Evaluar operación matemática con OpenAI
+            </h5>
+            <!--  Título de la tarjeta con margen inferior (mb-3). -->
+
+            <p class="text-muted">
+              Escribe una operación, por ejemplo:
+              <code>(3^2 + 4^2) / 2</code> o
+              <code>integral de x^2 desde 0 hasta 1</code>.
+            </p>
+            <!--  Párrafo con texto de ejemplo en estilo atenuado (text-muted).
+                 - <code> usado para mostrar ejemplos de operaciones en monoespacio. -->
+
+            <!-- Campo para la operación -->
+            <div class="mb-3">
+              <!--  Contenedor con margen inferior para el input. -->
+              <label for="operationInput" class="form-label">
+                Operación matemática
+              </label>
+              <!--  Etiqueta vinculada al input (for="operationInput"). -->
+
+              <input
+                type="text"
+                class="form-control"
+                id="operationInput"
+                placeholder="Ejemplo: (3*5 + 2)/7"
+              />
+              <!-- Campo de texto donde el usuario escribe la operación.
+                   - type="text": entrada de texto libre.
+                   - class="form-control": estilo de Bootstrap para inputs.
+                   - id="operationInput": id usado por el script JS.
+                   - placeholder: texto guía visible cuando el input está vacío. -->
+            </div>
+
+            <!-- Botón -->
+            <div class="d-grid d-md-flex justify-content-md-end gap-2 mb-3">
+              <!--  Contenedor para botones.
+                   - d-grid en móviles para que botones ocupen todo el ancho (stack).
+                   - d-md-flex y justify-content-md-end para alinearlos a la derecha en pantallas md+.
+                   - gap-2 para separación entre botones. -->
+
+              <button id="btnClear" class="btn btn-outline-pink">
+                Limpiar
+              </button>
+              <!--  Botón para limpiar el input y resultados.
+                   - id="btnClear" referenciado por JavaScript.
+                   - btn-outline-pink: estilo personalizado rosita outline. -->
+
+              <button id="btnEvaluate" class="btn btn-pink">
+                Evaluar con OpenAI
+              </button>
+              <!-- Botón para enviar la operación a la lógica de evaluación.
+                   - id="btnEvaluate" referenciado por JavaScript.
+                   - btn-pink: estilo personalizado rosita sólido. -->
+            </div>
+
+            <!-- Mensajes de estado -->
+            <div id="statusMessage" class="mb-3 text-muted"></div>
+            <!--  Contenedor vacío para mostrar mensajes de estado dinámicos (errores, carga, ok).
+                 - id="statusMessage" usado por JavaScript.
+                 - text-muted para que el texto sea atenuado por defecto. -->
+
+            <!-- Resultados -->
+            <h6>Resultado numérico:</h6>
+            <div class="latex-box mb-3" id="resultValue">
+              <span class="text-muted">Sin resultado aún…</span>
+            </div>
+            <!--  Área donde se mostrará el resultado numérico.
+                 - clase latex-box (estilos definidos arriba).
+                 - id="resultValue" referenciado por JS.
+                 - Contiene un texto por defecto indicando que aún no hay resultado. -->
+
+            <h6>Expresión en LaTeX:</h6>
+            <div class="latex-box" id="resultLatex">
+              <span class="text-muted">Sin resultado aún…</span>
+            </div>
+            <!-- Área donde se mostrará la expresión en LaTeX renderizada por MathJax.
+                 - id="resultLatex" referenciado por JS.
+                 - Contiene texto por defecto. -->
+          </div>
+        </div>
+
+        <p class="mt-3 text-center text-muted">
+          Desarrollado por Johanna Morales Mateos | Instituto Tecnológico de Pachuca
+        </p>
+        <!-- Pie de página pequeño centrado y en texto atenuado con crédito del autor. -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap JS (opcional, por si usas componentes interactivos) -->
+  <script
+    src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+  ></script>
+  <!--  Script de Bootstrap (bundle incluye Popper).
+       - Opcional si no usas componentes JS de Bootstrap; se puede omitir.
+       - Cargar desde CDN para aprovechar componentes interactivos. -->
+
+  <!-- JS -->
+  <script src="./js/app.js"></script>
+  <!--  Enlace al archivo JavaScript de la aplicación.
+       - Debe contener la lógica para:
+         * obtener la API key desde MockAPI (GET),
+         * enviar la operación a OpenAI,
+         * procesar la respuesta y mostrar resultado y LaTeX,
+         * manejar eventos de btnEvaluate y btnClear.
+       - Asegúrate de que la ruta ./js/app.js exista y sea accesible. -->
+
+</body>
+<!--  Fin del body. -->
+
+</html>
+<!--  Fin del documento HTML. -->
